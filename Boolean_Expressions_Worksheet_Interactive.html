@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Boolean Expressions – Interactive Worksheet · Grade 9</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════════ */
+:root {
+  --navy:    #0D1B2A;
+  --blue:    #1B4F8A;
+  --teal:    #0097A7;
+  --green:   #2E7D32;
+  --green-l: #E8F5E9;
+  --amber:   #E65100;
+  --amber-l: #FFF8E1;
+  --red:     #C62828;
+  --red-l:   #FFEBEE;
+  --border:  #DDE3ED;
+  --bg:      #F2F5FA;
+  --white:   #FFFFFF;
+  --sans:    'Outfit', sans-serif;
+  --mono:    'JetBrains Mono', monospace;
+  --radius:  12px;
+  --shadow:  0 4px 28px rgba(13,27,42,.10);
+}
+
+/* ══════════════════════════════════════════════
+   RESET + BASE
+══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 15px;
+  line-height: 1.65;
+  padding-bottom: 60px;
+}
+button { cursor: pointer; font-family: var(--sans); }
+textarea, input { font-family: var(--sans); }
+
+/* ══════════════════════════════════════════════
+   STICKY TOP BAR
+══════════════════════════════════════════════ */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--navy);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 24px; gap: 12px; flex-wrap: wrap;
+  box-shadow: 0 2px 12px rgba(0,0,0,.25);
+}
+.topbar-title {
+  font-size: 13px; font-weight: 700; color: var(--teal);
+  letter-spacing: 1.5px; text-transform: uppercase;
+}
+.topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.topbar-actions button {
+  border: none; border-radius: 8px;
+  font-size: 12px; font-weight: 700;
+  padding: 7px 16px; transition: all .2s;
+  letter-spacing: .5px;
+}
+.topbar-actions button:hover { transform: translateY(-1px); opacity: .9; }
+.btn-save   { background: var(--teal); color: white; }
+.btn-clear  { background: rgba(255,255,255,.12); color: rgba(255,255,255,.85); }
+.btn-print  { background: white; color: var(--navy); }
+
+/* tier switcher tabs */
+.tier-tabs { display: flex; gap: 6px; }
+.tier-tab {
+  border: 2px solid transparent; border-radius: 8px;
+  font-size: 12px; font-weight: 700;
+  padding: 6px 14px; background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.6); transition: all .2s;
+}
+.tier-tab:hover { background: rgba(255,255,255,.15); color: white; }
+.tier-tab.active { color: white; }
+.tier-tab.t1 { border-color: var(--green); }
+.tier-tab.t2 { border-color: var(--amber); }
+.tier-tab.t3 { border-color: var(--red); }
+.tier-tab.tr { border-color: rgba(255,255,255,.3); }
+.tier-tab.t1.active { background: var(--green); }
+.tier-tab.t2.active { background: var(--amber); }
+.tier-tab.t3.active { background: var(--red); }
+.tier-tab.tr.active { background: rgba(255,255,255,.2); }
+
+/* save toast */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--navy); color: white;
+  border: 1px solid var(--teal); border-radius: 99px;
+  padding: 10px 24px; font-size: 13px; font-weight: 600;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s; z-index: 999;
+}
+.toast.show { opacity: 1; }
+
+/* progress bar */
+.progress-wrap {
+  padding: 0 24px; margin-bottom: 0;
+  display: flex; align-items: center; gap: 12px;
+}
+.progress-label { font-size: 11px; color: rgba(255,255,255,.5); white-space: nowrap; }
+.progress-bar-bg {
+  flex: 1; height: 4px; background: rgba(255,255,255,.15);
+  border-radius: 99px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; background: var(--teal);
+  border-radius: 99px; transition: width .4s ease;
+  width: 0%;
+}
+.progress-pct { font-size: 11px; color: var(--teal); font-weight: 700; white-space: nowrap; }
+
+/* ══════════════════════════════════════════════
+   SHEET WRAPPER
+══════════════════════════════════════════════ */
+.sheet-wrapper {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 0;
+}
+.sheet {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 36px;
+  display: none;
+  animation: fadeIn .3s ease;
+}
+.sheet.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ══════════════════════════════════════════════
+   SHEET HEADER
+══════════════════════════════════════════════ */
+.sheet-header {
+  background: var(--navy); color: white;
+  padding: 28px 36px 22px; position: relative; overflow: hidden;
+}
+.sheet-header::before {
+  content: ''; position: absolute; right: -60px; top: -60px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: rgba(255,255,255,.04);
+}
+.sheet-header::after {
+  content: ''; position: absolute; right: 40px; top: 20px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(0,151,167,.18);
+}
+.header-badge {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 6px;
+}
+.sheet-header h1 {
+  font-size: 26px; font-weight: 800; line-height: 1.2;
+  position: relative; z-index: 1;
+}
+.sheet-header h1 span { color: var(--teal); }
+.header-meta { display: flex; gap: 24px; margin-top: 14px; flex-wrap: wrap; }
+.meta-item { font-size: 12px; color: rgba(255,255,255,.6); }
+.meta-item strong { color: white; display: block; font-size: 13px; font-weight: 700; }
+
+/* ══════════════════════════════════════════════
+   INFO BAR (student details - editable)
+══════════════════════════════════════════════ */
+.info-bar {
+  background: #F0F4FA; padding: 14px 36px;
+  display: flex; gap: 20px; border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.info-field { flex: 1; min-width: 140px; }
+.info-field label {
+  display: block; font-size: 10px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: #7A8BA0; margin-bottom: 3px;
+}
+.info-field input {
+  width: 100%; border: none; border-bottom: 2px solid #B0C4D8;
+  background: transparent; padding: 4px 0; font-size: 14px;
+  font-weight: 600; color: var(--navy); outline: none;
+  transition: border-color .2s;
+}
+.info-field input:focus { border-color: var(--blue); }
+.info-field input::placeholder { color: #B0BEC5; font-weight: 400; }
+
+/* ══════════════════════════════════════════════
+   LEARNING INTENTION
+══════════════════════════════════════════════ */
+.li-box {
+  padding: 18px 36px; background: #EBF3FF;
+  border-left: 5px solid var(--blue);
+}
+.li-box h3 {
+  font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--blue); margin-bottom: 5px; font-weight: 700;
+}
+.li-box p { color: var(--navy); font-size: 13.5px; font-weight: 500; }
+.sc-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px; padding: 12px 36px 16px;
+  background: #EBF3FF; border-left: 5px solid var(--blue);
+  border-top: 1px solid #C5D8F5;
+}
+.sc-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: white; border-radius: 8px; padding: 9px 12px;
+  border: 1px solid #D0DEF5;
+}
+.sc-num {
+  background: var(--blue); color: white;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+}
+.sc-item p { font-size: 12px; color: var(--navy); line-height: 1.4; }
+
+/* ══════════════════════════════════════════════
+   TIER HEADER
+══════════════════════════════════════════════ */
+.tier-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 36px; border-bottom: 2px solid;
+}
+.tier-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.tier-header h2 { font-size: 18px; font-weight: 800; }
+.tier-tag {
+  font-family: var(--mono); font-size: 10px;
+  padding: 3px 12px; border-radius: 99px;
+  font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  margin-left: auto;
+}
+.grade-label { font-size: 12px; color: #666; font-weight: 400; margin-top: 2px; }
+
+.t1 .tier-header { border-color: var(--green); background: #F1F8F1; }
+.t1 .tier-icon   { background: #C8E6C9; }
+.t1 .tier-header h2 { color: var(--green); }
+.t1 .tier-tag   { background: var(--green); color: white; }
+.t1 .q-num      { background: var(--green); }
+
+.t2 .tier-header { border-color: var(--amber); background: #FFF8F0; }
+.t2 .tier-icon   { background: #FFE0B2; }
+.t2 .tier-header h2 { color: var(--amber); }
+.t2 .tier-tag   { background: var(--amber); color: white; }
+.t2 .q-num      { background: var(--amber); }
+
+.t3 .tier-header { border-color: var(--red); background: #FFF5F5; }
+.t3 .tier-icon   { background: #FFCDD2; }
+.t3 .tier-header h2 { color: var(--red); }
+.t3 .tier-tag   { background: var(--red); color: white; }
+.t3 .q-num      { background: var(--red); }
+
+/* ══════════════════════════════════════════════
+   QUESTIONS
+══════════════════════════════════════════════ */
+.questions { padding: 20px 36px 28px; }
+.tier-intro {
+  font-size: 13px; color: #4A5568;
+  background: #F7F9FC; border-radius: 8px;
+  padding: 12px 16px; margin-bottom: 20px;
+  border-left: 3px solid #B0BEC5;
+}
+.question {
+  margin-bottom: 22px; padding: 18px 20px;
+  border-radius: 10px; background: white;
+  border: 1px solid var(--border); position: relative;
+  transition: border-color .2s, box-shadow .2s;
+}
+.question:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(27,79,138,.08);
+}
+.question:last-child { margin-bottom: 0; }
+.q-label { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.q-num {
+  color: white; width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+  font-family: var(--mono); margin-top: 1px;
+}
+.q-text { font-size: 14px; font-weight: 600; color: var(--navy); line-height: 1.45; }
+.q-marks {
+  position: absolute; top: 14px; right: 14px;
+  font-family: var(--mono); font-size: 11px;
+  background: #EEF1F8; color: #556; padding: 2px 9px;
+  border-radius: 99px; font-weight: 700;
+}
+
+/* ── Answer textarea ── */
+.answer-area {
+  width: 100%; border: 1.5px solid #D0DAE8;
+  border-radius: 8px; padding: 10px 14px;
+  font-family: var(--sans); font-size: 14px; color: var(--navy);
+  resize: vertical; min-height: 72px; outline: none;
+  background: #FAFBFD; transition: border-color .2s, background .2s;
+  line-height: 1.6;
+}
+.answer-area:focus {
+  border-color: var(--blue); background: white;
+  box-shadow: 0 0 0 3px rgba(27,79,138,.08);
+}
+.answer-area::placeholder { color: #B0BEC5; }
+.answer-area.short { min-height: 44px; resize: none; }
+
+/* ── Code editor ── */
+.code-editor-wrap { margin-top: 10px; border-radius: 10px; overflow: hidden; }
+.code-header {
+  background: #1A2B3C; padding: 8px 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.code-dot { width: 10px; height: 10px; border-radius: 50%; }
+.code-dot.r { background: #FF5F57; }
+.code-dot.y { background: #FEBC2E; }
+.code-dot.g { background: #28C840; }
+.code-lang { font-family: var(--mono); font-size: 10px; color: #5D7A8A; margin-left: auto; letter-spacing: 1px; }
+.code-editor {
+  width: 100%; background: #0D1B2A; color: #A8D8EA;
+  font-family: var(--mono); font-size: 13px; line-height: 1.9;
+  padding: 14px 18px; border: none; outline: none; resize: vertical;
+  min-height: 100px; tab-size: 4;
+  caret-color: var(--teal);
+}
+.code-editor::placeholder { color: #3D5A70; }
+.code-editor:focus { background: #0A1520; }
+/* read-only code display */
+.code-display {
+  background: #0D1B2A; color: #A8D8EA;
+  font-family: var(--mono); font-size: 13px; line-height: 2;
+  padding: 14px 18px; border-radius: 0 0 10px 10px;
+}
+.code-display .kw   { color: #EF9A9A; }
+.code-display .str  { color: #A5D6A7; }
+.code-display .cm   { color: #4A6A7A; }
+.code-display .blank-input {
+  display: inline-block; min-width: 90px;
+  background: rgba(0,151,167,.15);
+  border-bottom: 1.5px solid var(--teal);
+  color: #A5D6A7; font-family: var(--mono); font-size: 13px;
+  padding: 0 4px; outline: none; vertical-align: middle;
+  transition: background .2s;
+}
+.code-display .blank-input:focus { background: rgba(0,151,167,.25); }
+
+/* ── Boolean sort table ── */
+.sort-table {
+  width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px;
+}
+.sort-table th {
+  padding: 9px 14px; text-align: left; border-bottom: 2px solid var(--border);
+  font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+  color: #7A8BA0; font-weight: 700;
+}
+.sort-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.sort-table td.stmt { color: var(--navy); font-weight: 500; }
+.sort-table td.check-cell { text-align: center; }
+.sort-table tr:last-child td { border-bottom: none; }
+
+/* clickable Boolean toggle */
+.bool-toggle {
+  display: inline-flex; gap: 0; border-radius: 8px; overflow: hidden;
+  border: 1.5px solid var(--border);
+}
+.bool-btn {
+  border: none; padding: 6px 14px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  background: #F5F7FA; color: #8A9AB0;
+  transition: all .15s;
+}
+.bool-btn:first-child { border-right: 1px solid var(--border); }
+.bool-btn.selected-yes { background: var(--green); color: white; }
+.bool-btn.selected-no  { background: var(--red);   color: white; }
+
+/* reason input in table */
+.reason-input {
+  width: 100%; border: none; border-bottom: 1.5px solid #D0DAE8;
+  background: transparent; padding: 4px 2px; font-size: 13px;
+  font-family: var(--sans); color: var(--navy); outline: none;
+  transition: border-color .2s;
+}
+.reason-input:focus { border-color: var(--blue); }
+.reason-input::placeholder { color: #C0CEDA; }
+
+/* ── Hint box ── */
+.hint-box {
+  background: #F0F8FF; border: 1px dashed #90CAF9;
+  border-radius: 8px; padding: 10px 14px; margin-top: 12px;
+  font-size: 13px; color: #1565C0;
+}
+.hint-box strong {
+  display: block; margin-bottom: 3px;
+  font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+}
+/* word-bank chips */
+.word-bank { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.word-chip {
+  padding: 4px 12px; border-radius: 99px;
+  background: var(--blue); color: white;
+  font-size: 12px; font-weight: 700;
+  font-family: var(--mono); cursor: pointer;
+  transition: transform .1s, opacity .2s;
+  user-select: none;
+}
+.word-chip:hover { transform: scale(1.05); }
+.word-chip:active { transform: scale(.97); }
+
+/* ── Score box ── */
+.score-box {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 36px; background: #F7F9FC;
+  border-top: 1px solid var(--border); flex-wrap: wrap;
+}
+.score-label { font-size: 13px; color: #555; font-weight: 700; }
+.score-input {
+  font-family: var(--mono); font-size: 15px; font-weight: 700;
+  width: 52px; text-align: center; border: none;
+  border-bottom: 2px solid var(--border); background: transparent;
+  color: var(--navy); outline: none; padding: 2px 0;
+  transition: border-color .2s;
+}
+.score-input:focus { border-color: var(--blue); }
+.score-denom { font-family: var(--mono); font-size: 15px; font-weight: 700; color: #8A9AB0; }
+.score-track { flex: 1; min-width: 120px; height: 8px; background: #DDE3ED; border-radius: 99px; overflow: hidden; }
+.score-fill  { height: 100%; border-radius: 99px; background: var(--teal); width: 0; transition: width .4s; }
+
+/* ── Reflection box ── */
+.reflect-box {
+  padding: 20px 36px 28px; background: #F7FAFC;
+  border-top: 2px solid var(--border);
+}
+.reflect-box h3 {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--teal); margin-bottom: 14px;
+}
+.reflect-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+}
+.reflect-card {
+  background: white; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+}
+.reflect-card .emoji { font-size: 24px; margin-bottom: 6px; display: block; }
+.reflect-card label {
+  display: block; font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase; color: #7A8BA0; margin-bottom: 8px;
+}
+
+/* ── Footer ── */
+.sheet-footer {
+  padding: 14px 36px; background: var(--navy);
+  color: rgba(255,255,255,.55); font-size: 11px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.sheet-footer strong { color: white; }
+
+/* ── Rubric ── */
+.rubric-section { padding: 22px 36px; border-top: 2px solid var(--border); }
+.rubric-section h3 {
+  font-size: 13px; font-weight: 700; color: var(--navy);
+  margin-bottom: 12px; letter-spacing: .5px;
+  text-transform: uppercase; font-family: var(--mono);
+}
+.rubric-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rubric-table th {
+  background: var(--navy); color: white; padding: 9px 12px;
+  text-align: left; font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+}
+.rubric-table td {
+  padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top;
+}
+.rubric-table tr:nth-child(even) td { background: #F7F9FC; }
+.rubric-table tr:last-child td { border-bottom: none; }
+.marks-pill {
+  display: inline-block; background: var(--navy); color: white;
+  border-radius: 99px; padding: 2px 10px;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+}
+.level-e { color: var(--green); font-weight: 700; }
+.level-m { color: var(--amber); font-weight: 700; }
+.level-b { color: #EF6C00; font-weight: 700; }
+.level-n { color: var(--red); font-weight: 700; }
+.section-divider { border: none; border-top: 2px dashed var(--border); margin: 0; }
+
+/* ══════════════════════════════════════════════
+   PRINT STYLES
+══════════════════════════════════════════════ */
+@media print {
+  body { background: white !important; font-size: 12px; }
+  .topbar, .toast { display: none !important; }
+  .sheet { display: block !important; box-shadow: none !important; border: 1px solid #ccc; margin-bottom: 0; page-break-after: always; }
+  .answer-area, .code-editor { border: 1px solid #ccc !important; }
+  .bool-btn { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .bool-btn.selected-yes, .bool-btn.selected-no { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- STICKY TOP BAR                                  -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Boolean Expressions · Grade 9</div>
+    <div class="progress-wrap" style="padding:4px 0 0; gap:10px;">
+      <div class="progress-label">Progress</div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+  </div>
+  <div class="tier-tabs">
+    <button class="tier-tab t1 active" onclick="showSheet('tier1',this)">🟢 Tier 1</button>
+    <button class="tier-tab t2" onclick="showSheet('tier2',this)">🟡 Tier 2</button>
+    <button class="tier-tab t3" onclick="showSheet('tier3',this)">🔴 Tier 3</button>
+    <button class="tier-tab tr" onclick="showSheet('rubric',this)">📋 Rubric</button>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-save"  onclick="saveAll()">💾 Save</button>
+    <button class="btn-clear" onclick="clearSheet()">🗑 Clear</button>
+    <button class="btn-print" onclick="window.print()">🖨️ Print</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ Answers saved!</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SHEET WRAPPER                                   -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="sheet-wrapper">
+
+<!-- ════════════════════════════════════════════════════════
+     TIER 1 — SUPPORT
+════════════════════════════════════════════════════════ -->
+<div class="sheet active" id="tier1">
+  <div class="sheet-header">
+    <div class="header-badge">Grade 9 · Computer Science · Lesson 6</div>
+    <h1>Boolean Expressions<br><span>Interactive Worksheet</span></h1>
+    <div class="header-meta">
+      <div class="meta-item"><strong>Topic</strong>True / False Conditions in Python</div>
+      <div class="meta-item"><strong>Tier</strong>1 — Support</div>
+      <div class="meta-item"><strong>Total Marks</strong>20</div>
+    </div>
+  </div>
+
+  <div class="info-bar">
+    <div class="info-field"><label>Student Name</label><input type="text" id="t1-name" placeholder="Your full name…" oninput="autosave()"/></div>
+    <div class="info-field"><label>Class</label><input type="text" id="t1-class" placeholder="e.g. 9A" oninput="autosave()"/></div>
+    <div class="info-field"><label>Date</label><input type="date" id="t1-date" oninput="autosave()"/></div>
+  </div>
+
+  <div class="li-box">
+    <h3>🎯 Learning Intention</h3>
+    <p>Students will be able to identify and create Boolean expressions that can be evaluated as <strong>true</strong> or <strong>false</strong> to support logical decision-making and control flow in programs.</p>
+  </div>
+  <div class="sc-grid">
+    <div class="sc-item"><div class="sc-num">1</div><p>I can recognise statements that qualify as Boolean expressions.</p></div>
+    <div class="sc-item"><div class="sc-num">2</div><p>I can differentiate between factual Boolean statements and opinions.</p></div>
+    <div class="sc-item"><div class="sc-num">3</div><p>I can assign "Yes" or "No" to variables in Python code.</p></div>
+  </div>
+
+  <div class="tier-section t1">
+    <div class="tier-header">
+      <div class="tier-icon">🟢</div>
+      <div><h2>Tier 1 — Support Activity</h2><div class="grade-label">Scaffolded with word bank and hints · Grades E–M</div></div>
+      <div class="tier-tag">Tier 1</div>
+    </div>
+
+    <div class="questions">
+      <div class="tier-intro">📌 <strong>Instructions:</strong> Click on answers, type in boxes, and use the Word Bank chips to fill blanks. Your work saves automatically!</div>
+
+      <!-- Q1 -->
+      <div class="question">
+        <div class="q-marks">2 marks</div>
+        <div class="q-label"><div class="q-num">1</div><div class="q-text">What is a Boolean expression? Complete the sentence using words from the Word Bank.</div></div>
+        <p style="font-size:13.5px;color:#444;margin-bottom:10px;">A Boolean expression is a statement that can only be answered with
+          <input class="reason-input" id="t1-q1a" style="width:100px;font-weight:700;" placeholder="______" oninput="autosave();updateProgress()"/>
+          or
+          <input class="reason-input" id="t1-q1b" style="width:100px;font-weight:700;" placeholder="______" oninput="autosave();updateProgress()"/>
+          .
+        </p>
+        <div class="hint-box">
+          <strong>💡 Word Bank — click to copy</strong>
+          <div class="word-bank">
+            <span class="word-chip" onclick="copyChip('True')">True</span>
+            <span class="word-chip" onclick="copyChip('False')">False</span>
+            <span class="word-chip" onclick="copyChip('Maybe')">Maybe</span>
+            <span class="word-chip" onclick="copyChip('Opinion')">Opinion</span>
+            <span class="word-chip" onclick="copyChip('Yes')">Yes</span>
+            <span class="word-chip" onclick="copyChip('No')">No</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question">
+        <div class="q-marks">4 marks</div>
+        <div class="q-label"><div class="q-num">2</div><div class="q-text">Sort the statements — click ✅ Boolean or ❌ Not Boolean for each one.</div></div>
+        <table class="sort-table">
+          <thead><tr><th style="width:58%">Statement</th><th style="text-align:center">Your Answer</th></tr></thead>
+          <tbody>
+            <tr><td class="stmt">"The sun rises in the east."</td><td class="check-cell"><div class="bool-toggle"><button class="bool-btn" id="t1-q2-1-y" onclick="setBool('t1-q2-1','yes',this)">✅ Boolean</button><button class="bool-btn" id="t1-q2-1-n" onclick="setBool('t1-q2-1','no',this)">❌ Not Boolean</button></div></td></tr>
+            <tr><td class="stmt">"Pizza is the best food."</td><td class="check-cell"><div class="bool-toggle"><button class="bool-btn" id="t1-q2-2-y" onclick="setBool('t1-q2-2','yes',this)">✅ Boolean</button><button class="bool-btn" id="t1-q2-2-n" onclick="setBool('t1-q2-2','no',this)">❌ Not Boolean</button></div></td></tr>
+            <tr><td class="stmt">"Water boils at 100°C at sea level."</td><td class="check-cell"><div class="bool-toggle"><button class="bool-btn" id="t1-q2-3-y" onclick="setBool('t1-q2-3','yes',this)">✅ Boolean</button><button class="bool-btn" id="t1-q2-3-n" onclick="setBool('t1-q2-3','no',this)">❌ Not Boolean</button></div></td></tr>
+            <tr><td class="stmt">"Tuesday is nicer than Monday."</td><td class="check-cell"><div class="bool-toggle"><button class="bool-btn" id="t1-q2-4-y" onclick="setBool('t1-q2-4','yes',this)">✅ Boolean</button><button class="bool-btn" id="t1-q2-4-n" onclick="setBool('t1-q2-4','no',this)">❌ Not Boolean</button></div></td></tr>
+          </tbody>
+        </table>
+        <div class="hint-box"><strong>💡 Hint</strong>A Boolean must be answerable with ONLY True or False — not based on opinion!</div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question">
+        <div class="q-marks">4 marks</div>
+        <div class="q-label"><div class="q-num">3</div><div class="q-text">Fill in the Python code. Type "Yes" or "No" for each variable — is each statement a Boolean?</div></div>
+        <div class="code-editor-wrap">
+          <div class="code-header"><div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div><div class="code-lang">PYTHON</div></div>
+          <div class="code-display">
+            <span class="cm"># Statement 1: "There are 7 days in a week."</span><br>
+            days_in_week = <input class="blank-input" id="t1-q3-1" placeholder='"Yes"/"No"' style="width:110px" oninput="autosave();updateProgress()"/><br><br>
+            <span class="cm"># Statement 2: "Cats are cuter than dogs."</span><br>
+            cats_are_cuter = <input class="blank-input" id="t1-q3-2" placeholder='"Yes"/"No"' style="width:110px" oninput="autosave();updateProgress()"/><br><br>
+            <span class="cm"># Statement 3: "The moon orbits Earth."</span><br>
+            moon_orbits = <input class="blank-input" id="t1-q3-3" placeholder='"Yes"/"No"' style="width:110px" oninput="autosave();updateProgress()"/><br><br>
+            <span class="cm"># Statement 4: "Maths is the hardest subject."</span><br>
+            maths_hardest = <input class="blank-input" id="t1-q3-4" placeholder='"Yes"/"No"' style="width:110px" oninput="autosave();updateProgress()"/>
+          </div>
+        </div>
+        <div class="hint-box"><strong>💡 Word Bank</strong>
+          <div class="word-bank">
+            <span class="word-chip" onclick="copyChip('&quot;Yes&quot;')">"Yes"</span>
+            <span class="word-chip" onclick="copyChip('&quot;No&quot;')">"No"</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question">
+        <div class="q-marks">4 marks</div>
+        <div class="q-label"><div class="q-num">4</div><div class="q-text">Write your own Boolean expression about school life. Then write the Python code for it.</div></div>
+        <label style="font-size:12px;color:#666;font-weight:600;display:block;margin-bottom:4px;">My Boolean statement:</label>
+        <textarea class="answer-area short" id="t1-q4-stmt" placeholder='e.g. "Today is a school day."' oninput="autosave();updateProgress()"></textarea>
+        <label style="font-size:12px;color:#666;font-weight:600;display:block;margin:10px 0 4px;">My Python code:</label>
+        <div class="code-editor-wrap">
+          <div class="code-header"><div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div><div class="code-lang">PYTHON</div></div>
+          <textarea class="code-editor" id="t1-q4-code" rows="2" placeholder='variable_name = "Yes"' oninput="autosave();updateProgress()"></textarea>
+        </div>
+        <div class="hint-box"><strong>💡 Hint</strong>Choose a fact that is clearly True or False — not an opinion. E.g. "Today is a weekday."</div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="question">
+        <div class="q-marks">6 marks</div>
+        <div class="q-label"><div class="q-num">5</div><div class="q-text">Explain in your own words: why can't an opinion be a Boolean expression? Give ONE example of an opinion and ONE fact to support your answer.</div></div>
+        <textarea class="answer-area" id="t1-q5-explain" placeholder="Type your explanation here…" rows="4" oninput="autosave();updateProgress()"></textarea>
+        <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;">
+            <label style="font-size:12px;color:#666;font-weight:600;display:block;margin-bottom:4px;">Opinion example:</label>
+            <input type="text" class="reason-input" id="t1-q5-opinion" placeholder="e.g. Cats are cuter than dogs." oninput="autosave();updateProgress()"/>
+          </div>
+          <div style="flex:1;min-width:200px;">
+            <label style="font-size:12px;color:#666;font-weight:600;display:block;margin-bottom:4px;">Fact example:</label>
+            <input type="text" class="reason-input" id="t1-q5-fact" placeholder="e.g. The Earth orbits the Sun." oninput="autosave();updateProgress()"/>
+          </div>
+        </div>
+      </div>
+    </div><!-- /questions -->
+
+    <div class="score-box">
+      <div class="score-label">My Score:</div>
+      <input class="score-input" id="t1-score" type="number" min="0" max="20" placeholder="—" oninput="updateScoreBar('t1');autosave()"/>
+      <div class="score-denom">/ 20</div>
+      <div class="score-track"><div class="score-fill" id="t1-score-fill"></div></div>
+    </div>
+  </div><!-- /tier-section -->
+
+  <div class="reflect-box">
+    <h3>🪞 Self-Reflection</h3>
+    <div class="reflect-grid">
+      <div class="reflect-card"><span class="emoji">😊</span><label>I felt confident about…</label><textarea class="answer-area short" id="t1-r1" placeholder="Type here…" oninput="autosave()"></textarea></div>
+      <div class="reflect-card"><span class="emoji">🤔</span><label>I found it tricky when…</label><textarea class="answer-area short" id="t1-r2" placeholder="Type here…" oninput="autosave()"></textarea></div>
+      <div class="reflect-card"><span class="emoji">🎯</span><label>Next time I will…</label><textarea class="answer-area short" id="t1-r3" placeholder="Type here…" oninput="autosave()"></textarea></div>
+    </div>
+  </div>
+
+  <div class="sheet-footer">
+    <div>Lesson 6 · Boolean Expressions &nbsp;·&nbsp; <strong>Tier 1 — Support</strong></div>
+    <div>Grade 9 · Computer Science</div>
+  </div>
+</div><!-- /tier1 sheet -->
+
+
+<!-- ════════════════════════════════════════════════════════
+     TIER 2 — CORE
+════════════════════════════════════════════════════════ -->
+<div class="sheet" id="tier2">
+  <div class="sheet-header">
+    <div class="header-badge">Grade 9 · Computer Science · Lesson 6</div>
+    <h1>Boolean Expressions<br><span>Interactive Worksheet</span></h1>
+    <div class="header-meta">
+      <div class="meta-item"><strong>Topic</strong>True / False Conditions in Python</div>
+      <div class="meta-item"><strong>Tier</strong>2 — Core</div>
+      <div class="meta-item"><strong>Total Marks</strong>20</div>
+    </div>
+  </div>
+
+  <div class="info-bar">
+    <div class="info-field"><label>Student Name</label><input type="text" id="t2-name" placeholder="Your full name…" oninput="autosave()"/></div>
+    <div class="info-field"><label>Class</label><input type="text" id="t2-class" placeholder="e.g. 9A" oninput="autosave()"/></div>
+    <div class="info-field"><label>Date</label><input type="date" id="t2-date" oninput="autosave()"/></div>
+  </div>
+
+  <div class="li-box">
+    <h3>🎯 Learning Intention</h3>
+    <p>Students will be able to identify and create Boolean expressions that can be evaluated as <strong>true</strong> or <strong>false</strong> to support logical decision-making and control flow in programs.</p>
+  </div>
+  <div class="sc-grid">
+    <div class="sc-item"><div class="sc-num" style="background:var(--amber)">1</div><p>I can recognise statements that qualify as Boolean expressions.</p></div>
+    <div class="sc-item"><div class="sc-num" style="background:var(--amber)">2</div><p>I can differentiate between factual Boolean statements and opinions.</p></div>
+    <div class="sc-item"><div class="sc-num" style="background:var(--amber)">3</div><p>I can apply Boolean expressions in code and explain my reasoning.</p></div>
+  </div>
+
+  <div class="tier-section t2">
+    <div class="tier-header">
+      <div class="tier-icon">🟡</div>
+      <div><h2>Tier 2 — Core Activity</h2><div class="grade-label">Independent work with some scaffolding · Grades M–B</div></div>
+      <div class="tier-tag">Tier 2</div>
+    </div>
+
+    <div class="questions">
+      <div class="tier-intro">📌 <strong>Instructions:</strong> Answer all questions independently. Justify your decisions in full sentences where asked.</div>
+
+      <!-- Q1 -->
+      <div class="question">
+        <div class="q-marks">2 marks</div>
+        <div class="q-label"><div class="q-num">1</div><div class="q-text">In your own words, define a Boolean expression and explain why it is important in programming.</div></div>
+        <textarea class="answer-area" id="t2-q1" placeholder="Type your definition and explanation here…" rows="4" oninput="autosave();updateProgress()"></textarea>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question">
+        <div class="q-marks">6 marks</div>
+        <div class="q-label"><div class="q-num">2</div><div class="q-text">For each statement: click Yes or No, then explain your reasoning.</div></div>
+        <table class="sort-table">
+          <thead><tr><th style="width:36%">Statement</th><th style="width:18%;text-align:center">Boolean?</th><th>Your Reason</th></tr></thead>
+          <tbody>
+            <tr><td class="stmt">"Today is a school day."</td><td class="check-cell"><div class="bool-toggle"><button class="bool-btn" onclick="setBool('t2-q2-1','yes',this)">Yes</button><button class="bool-btn" onclick="setBool('t2-q2-1','no',this)">No</button></div></td><td><input class="reason-input" id="t2-q2-1-reason" placeholder="Why?" oninput="autosave();updateProgress()"/></td></tr>
+            <tr><td class="stmt">"Chocolate is the best flavour."</td><td class="check-cell"><div class="bool-toggle"><button class="bool-btn" onclick="setBool('t2-q2-2','yes',this)">Yes</button><button class="bool-btn" onclick="setBool('t2-q2-2','no',this)">No</button></div></td><td><input class="reason-input" id="t2-q2-2-reason" placeholder="Why?" oninput="autosave();updateProgress()"/></td></tr>
+            <tr><td class="stmt">"A triangle has 3 sides."</td><td class="check-cell"><div class="bool-toggle"><button class="bool-btn" onclick="setBool('t2-q2-3','yes',this)">Yes</button><button class="bool-btn" onclick="setBool('t2-q2-3','no',this)">No</button></div></td><td><input class="reason-input" id="t2-q2-3-reason" placeholder="Why?" oninput="autosave();updateProgress()"/></td></tr>
+            <tr><td class="stmt">"Coding is the most fun subject."</td><td class="check-cell"><div class="bool-toggle"><button class="bool-btn" onclick="setBool('t2-q2-4','yes',this)">Yes</button><button class="bool-btn" onclick="setBool('t2-q2-4','no',this)">No</button></div></td><td><input class="reason-input" id="t2-q2-4-reason" placeholder="Why?" oninput="autosave();updateProgress()"/></td></tr>
+            <tr><td class="stmt">"A year has 365 days."</td><td class="check-cell"><div class="bool-toggle"><button class="bool-btn" onclick="setBool('t2-q2-5','yes',this)">Yes</button><button class="bool-btn" onclick="setBool('t2-q2-5','no',this)">No</button></div></td><td><input class="reason-input" id="t2-q2-5-reason" placeholder="Why?" oninput="autosave();updateProgress()"/></td></tr>
+            <tr><td class="stmt">"Summer is better than winter."</td><td class="check-cell"><div class="bool-toggle"><button class="bool-btn" onclick="setBool('t2-q2-6','yes',this)">Yes</button><button class="bool-btn" onclick="setBool('t2-q2-6','no',this)">No</button></div></td><td><input class="reason-input" id="t2-q2-6-reason" placeholder="Why?" oninput="autosave();updateProgress()"/></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question">
+        <div class="q-marks">4 marks</div>
+        <div class="q-label"><div class="q-num">3</div><div class="q-text">Write Python code for the Boolean statements from Q2. Only include the ones you said were Boolean.</div></div>
+        <div class="code-editor-wrap">
+          <div class="code-header"><div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div><div class="code-lang">PYTHON</div></div>
+          <textarea class="code-editor" id="t2-q3" rows="6" placeholder="# Write your Boolean variables here:&#10;school_day = &quot;Yes&quot;&#10;triangle_sides = &quot;Yes&quot;" oninput="autosave();updateProgress()"></textarea>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question">
+        <div class="q-marks">4 marks</div>
+        <div class="q-label"><div class="q-num">4</div><div class="q-text">Write TWO original Boolean expressions about your school's daily routine. Write the Python code for each.</div></div>
+        <textarea class="answer-area short" id="t2-q4-stmts" placeholder="My Boolean statements:&#10;1. …&#10;2. …" rows="3" oninput="autosave();updateProgress()"></textarea>
+        <div class="code-editor-wrap" style="margin-top:10px;">
+          <div class="code-header"><div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div><div class="code-lang">PYTHON</div></div>
+          <textarea class="code-editor" id="t2-q4-code" rows="4" placeholder="# Your Boolean variables:&#10;my_boolean_1 = &quot;Yes&quot;&#10;my_boolean_2 = &quot;No&quot;" oninput="autosave();updateProgress()"></textarea>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="question">
+        <div class="q-marks">4 marks</div>
+        <div class="q-label"><div class="q-num">5</div><div class="q-text">A classmate says: <em>"Statements like 'The weather is nice' are Boolean because everyone can agree on it."</em> Do you agree or disagree? Explain using what you know about Boolean expressions.</div></div>
+        <textarea class="answer-area" id="t2-q5" placeholder="I disagree/agree because…" rows="5" oninput="autosave();updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <div class="score-box">
+      <div class="score-label">My Score:</div>
+      <input class="score-input" id="t2-score" type="number" min="0" max="20" placeholder="—" oninput="updateScoreBar('t2');autosave()"/>
+      <div class="score-denom">/ 20</div>
+      <div class="score-track"><div class="score-fill" id="t2-score-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="reflect-box">
+    <h3>🪞 Self-Reflection</h3>
+    <div class="reflect-grid">
+      <div class="reflect-card"><span class="emoji">✅</span><label>I met the success criteria…</label><textarea class="answer-area short" id="t2-r1" placeholder="Type here…" oninput="autosave()"></textarea></div>
+      <div class="reflect-card"><span class="emoji">🔍</span><label>I still want to understand…</label><textarea class="answer-area short" id="t2-r2" placeholder="Type here…" oninput="autosave()"></textarea></div>
+      <div class="reflect-card"><span class="emoji">⭐</span><label>My strongest answer was…</label><textarea class="answer-area short" id="t2-r3" placeholder="Type here…" oninput="autosave()"></textarea></div>
+    </div>
+  </div>
+
+  <div class="sheet-footer">
+    <div>Lesson 6 · Boolean Expressions &nbsp;·&nbsp; <strong>Tier 2 — Core</strong></div>
+    <div>Grade 9 · Computer Science</div>
+  </div>
+</div><!-- /tier2 sheet -->
+
+
+<!-- ════════════════════════════════════════════════════════
+     TIER 3 — EXTENSION
+════════════════════════════════════════════════════════ -->
+<div class="sheet" id="tier3">
+  <div class="sheet-header">
+    <div class="header-badge">Grade 9 · Computer Science · Lesson 6</div>
+    <h1>Boolean Expressions<br><span>Interactive Worksheet</span></h1>
+    <div class="header-meta">
+      <div class="meta-item"><strong>Topic</strong>True / False Conditions in Python</div>
+      <div class="meta-item"><strong>Tier</strong>3 — Extension</div>
+      <div class="meta-item"><strong>Total Marks</strong>20</div>
+    </div>
+  </div>
+
+  <div class="info-bar">
+    <div class="info-field"><label>Student Name</label><input type="text" id="t3-name" placeholder="Your full name…" oninput="autosave()"/></div>
+    <div class="info-field"><label>Class</label><input type="text" id="t3-class" placeholder="e.g. 9A" oninput="autosave()"/></div>
+    <div class="info-field"><label>Date</label><input type="date" id="t3-date" oninput="autosave()"/></div>
+  </div>
+
+  <div class="li-box">
+    <h3>🎯 Learning Intention</h3>
+    <p>Students will be able to identify and create Boolean expressions that can be evaluated as <strong>true</strong> or <strong>false</strong> to support logical decision-making and control flow in programs.</p>
+  </div>
+  <div class="sc-grid">
+    <div class="sc-item"><div class="sc-num" style="background:var(--red)">1</div><p>I can design systems that require multiple Boolean conditions.</p></div>
+    <div class="sc-item"><div class="sc-num" style="background:var(--red)">2</div><p>I can apply Boolean logic in Python with if/else control flow.</p></div>
+    <div class="sc-item"><div class="sc-num" style="background:var(--red)">3</div><p>I can evaluate and critique Boolean logic in a given program.</p></div>
+  </div>
+
+  <div class="tier-section t3">
+    <div class="tier-header">
+      <div class="tier-icon">🔴</div>
+      <div><h2>Tier 3 — Extension Challenge</h2><div class="grade-label">Higher-order thinking · Applied programming · Grades B–Outstanding</div></div>
+      <div class="tier-tag">Tier 3</div>
+    </div>
+
+    <div class="questions">
+      <div class="tier-intro">📌 <strong>Instructions:</strong> All questions require detailed answers. Write clear, well-structured Python code and full-sentence explanations. Think critically!</div>
+
+      <!-- Q1 -->
+      <div class="question">
+        <div class="q-marks">2 marks</div>
+        <div class="q-label"><div class="q-num">1</div><div class="q-text">Explain the difference between a Boolean expression and an opinion, using a real-world analogy from outside the classroom.</div></div>
+        <textarea class="answer-area" id="t3-q1" placeholder="Type your analogy and explanation here…" rows="4" oninput="autosave();updateProgress()"></textarea>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question">
+        <div class="q-marks">4 marks</div>
+        <div class="q-label"><div class="q-num">2</div><div class="q-text">Smart Door System — Design Challenge. A school door opens ONLY if a student is enrolled AND it is a school day. Write a complete Python program with Boolean variables and an if/else block.</div></div>
+        <div class="code-editor-wrap">
+          <div class="code-header"><div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div><div class="code-lang">PYTHON</div></div>
+          <textarea class="code-editor" id="t3-q2-code" rows="8" placeholder="# Smart Door System&#10;is_enrolled = &quot;Yes&quot;&#10;is_school_day = &quot;Yes&quot;&#10;&#10;if is_enrolled == &quot;Yes&quot; and is_school_day == &quot;Yes&quot;:&#10;    print(&quot;Door opens!&quot;)&#10;else:&#10;    print(&quot;Access denied.&quot;)" oninput="autosave();updateProgress()"></textarea>
+        </div>
+        <label style="font-size:12px;color:#666;font-weight:600;display:block;margin:10px 0 4px;">Explain how your program uses Boolean logic:</label>
+        <textarea class="answer-area short" id="t3-q2-explain" placeholder="Type your explanation…" rows="2" oninput="autosave();updateProgress()"></textarea>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question">
+        <div class="q-marks">4 marks</div>
+        <div class="q-label"><div class="q-num">3</div><div class="q-text">Extend your Smart Door System to include a THIRD condition: the student must also be wearing their uniform. Update your code and explain how adding a condition changes your Boolean logic.</div></div>
+        <div class="code-editor-wrap">
+          <div class="code-header"><div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div><div class="code-lang">PYTHON</div></div>
+          <textarea class="code-editor" id="t3-q3-code" rows="9" placeholder="# Extended Smart Door System — 3 conditions&#10;is_enrolled = &quot;Yes&quot;&#10;is_school_day = &quot;Yes&quot;&#10;is_wearing_uniform = &quot;Yes&quot;&#10;&#10;if ...:&#10;    print(&quot;Door opens!&quot;)&#10;else:&#10;    print(&quot;Access denied.&quot;)" oninput="autosave();updateProgress()"></textarea>
+        </div>
+        <label style="font-size:12px;color:#666;font-weight:600;display:block;margin:10px 0 4px;">How does adding a third condition affect the logic?</label>
+        <textarea class="answer-area short" id="t3-q3-explain" placeholder="Type your explanation…" rows="2" oninput="autosave();updateProgress()"></textarea>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question">
+        <div class="q-marks">6 marks</div>
+        <div class="q-label"><div class="q-num">4</div><div class="q-text">Critical Thinking — Debug and Evaluate. A student wrote this code. Find ALL the problems and rewrite it correctly.</div></div>
+        <div class="code-editor-wrap">
+          <div class="code-header"><div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div><div class="code-lang">PYTHON — BUGGY CODE</div></div>
+          <div class="code-display" style="border-radius:0;border-bottom:1px solid #1A2B3C;">
+            <span class="cm"># Student's attempt</span><br>
+            is_raining = <span class="str">"Sometimes"</span><br>
+            temperature = <span class="str">"It feels cold today"</span><br><br>
+            <span class="kw">if</span> is_raining == <span class="str">"Sometimes"</span> <span class="kw">and</span> temperature == <span class="str">"It feels cold today"</span>:<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;print(<span class="str">"Bring a jacket!"</span>)
+          </div>
+        </div>
+        <label style="font-size:13px;color:var(--red);font-weight:700;display:block;margin:12px 0 6px;">Problems I found:</label>
+        <textarea class="answer-area" id="t3-q4-problems" placeholder="List all the problems with this code…" rows="3" oninput="autosave();updateProgress()"></textarea>
+        <label style="font-size:12px;color:#666;font-weight:600;display:block;margin:10px 0 4px;">My corrected code:</label>
+        <div class="code-editor-wrap">
+          <div class="code-header"><div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div><div class="code-lang">PYTHON — CORRECTED</div></div>
+          <textarea class="code-editor" id="t3-q4-code" rows="7" placeholder="# Corrected version&#10;is_raining = &quot;Yes&quot;&#10;..." oninput="autosave();updateProgress()"></textarea>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="question">
+        <div class="q-marks">4 marks</div>
+        <div class="q-label"><div class="q-num">5</div><div class="q-text">Real-World Application: Describe TWO real-world systems (outside this lesson) that use Boolean logic. For each, identify the conditions and what happens when True vs False.</div></div>
+        <label style="font-size:12px;color:#666;font-weight:600;display:block;margin-bottom:4px;">System 1:</label>
+        <textarea class="answer-area short" id="t3-q5-s1" placeholder="System name, conditions, True outcome, False outcome…" rows="3" oninput="autosave();updateProgress()"></textarea>
+        <label style="font-size:12px;color:#666;font-weight:600;display:block;margin:10px 0 4px;">System 2:</label>
+        <textarea class="answer-area short" id="t3-q5-s2" placeholder="System name, conditions, True outcome, False outcome…" rows="3" oninput="autosave();updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <div class="score-box">
+      <div class="score-label">My Score:</div>
+      <input class="score-input" id="t3-score" type="number" min="0" max="20" placeholder="—" oninput="updateScoreBar('t3');autosave()"/>
+      <div class="score-denom">/ 20</div>
+      <div class="score-track"><div class="score-fill" id="t3-score-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="reflect-box">
+    <h3>🪞 Peer Review</h3>
+    <p style="font-size:13px;color:#555;margin-bottom:14px;">Swap your worksheet with a classmate. Give them written feedback below, then discuss together.</p>
+    <div class="reflect-grid">
+      <div class="reflect-card"><span class="emoji">⭐</span><label>Two Stars (Strengths)</label><textarea class="answer-area" id="t3-r1" placeholder="What did they do well?" rows="3" oninput="autosave()"></textarea></div>
+      <div class="reflect-card"><span class="emoji">🌱</span><label>One Wish (Improvement)</label><textarea class="answer-area" id="t3-r2" placeholder="What could be improved?" rows="3" oninput="autosave()"></textarea></div>
+      <div class="reflect-card"><span class="emoji">💬</span><label>Reviewer Name &amp; Date</label><input type="text" class="reason-input" id="t3-r3" placeholder="Reviewer name…" oninput="autosave()" style="margin-bottom:8px;"/><input type="date" class="reason-input" id="t3-r4" oninput="autosave()"/></div>
+    </div>
+  </div>
+
+  <div class="sheet-footer">
+    <div>Lesson 6 · Boolean Expressions &nbsp;·&nbsp; <strong>Tier 3 — Extension</strong></div>
+    <div>Grade 9 · Computer Science</div>
+  </div>
+</div><!-- /tier3 sheet -->
+
+
+<!-- ════════════════════════════════════════════════════════
+     MARKING RUBRIC (Teacher View)
+════════════════════════════════════════════════════════ -->
+<div class="sheet" id="rubric">
+  <div class="sheet-header">
+    <div class="header-badge">Teacher Reference · Grade 9 · Lesson 6</div>
+    <h1>Marking Rubric &amp;<br><span>Assessment Guide</span></h1>
+    <div class="header-meta">
+      <div class="meta-item"><strong>Lesson</strong>Boolean Expressions</div>
+      <div class="meta-item"><strong>All Tiers</strong>20 Marks Each</div>
+    </div>
+  </div>
+
+  <div class="rubric-section">
+    <h3>🟢 Tier 1 — Support Marking Guide</h3>
+    <table class="rubric-table">
+      <thead><tr><th>Q</th><th>Criteria</th><th>Marks</th><th>Model Answer / Key Points</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Completes the sentence correctly</td><td><span class="marks-pill">2</span></td><td>"True" and "False" (1 mark each)</td></tr>
+        <tr><td>2</td><td>Correctly categorises 4 statements</td><td><span class="marks-pill">4</span></td><td>Boolean: Sun/east ✓, Boils at 100°C ✓ | Not Boolean: Pizza best ✓, Tuesday nicer ✓ — 1 mark each</td></tr>
+        <tr><td>3</td><td>Correct "Yes"/"No" for each variable</td><td><span class="marks-pill">4</span></td><td>days_in_week="Yes", cats_are_cuter="No", moon_orbits="Yes", maths_hardest="No" — 1 each</td></tr>
+        <tr><td>4</td><td>Valid Boolean statement + correct Python syntax</td><td><span class="marks-pill">4</span></td><td>Statement must be verifiable T/F (2), Python syntax correct (2)</td></tr>
+        <tr><td>5</td><td>Explanation with 2 examples</td><td><span class="marks-pill">6</span></td><td>Correct explanation (2), valid opinion example (2), valid fact example (2)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <hr class="section-divider"/>
+  <div class="rubric-section">
+    <h3>🟡 Tier 2 — Core Marking Guide</h3>
+    <table class="rubric-table">
+      <thead><tr><th>Q</th><th>Criteria</th><th>Marks</th><th>Model Answer / Key Points</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Own-words definition + programming relevance</td><td><span class="marks-pill">2</span></td><td>Definition (1): can only be T/F. Importance (1): enables decisions / control flow</td></tr>
+        <tr><td>2</td><td>6 correct Y/N + justified reasoning</td><td><span class="marks-pill">6</span></td><td>Boolean: school day, triangle, 365 days. Not Boolean: chocolate, coding fun, summer better. 0.5 Y/N + 0.5 reason each</td></tr>
+        <tr><td>3</td><td>Python code for Boolean statements only</td><td><span class="marks-pill">4</span></td><td>Correct variable names (1), correct "Yes"/"No" strings (2), syntax (1)</td></tr>
+        <tr><td>4</td><td>2 original Boolean statements + code</td><td><span class="marks-pill">4</span></td><td>Each must be verifiable T/F (1 each statement), code syntactically correct (1 each)</td></tr>
+        <tr><td>5</td><td>Critical disagreement with justification</td><td><span class="marks-pill">4</span></td><td>Must disagree (1), reference opinion vs fact (1), link to Boolean definition (1), clear example (1)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <hr class="section-divider"/>
+  <div class="rubric-section">
+    <h3>🔴 Tier 3 — Extension Marking Guide</h3>
+    <table class="rubric-table">
+      <thead><tr><th>Q</th><th>Criteria</th><th>Marks</th><th>Model Answer / Key Points</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Analogy with clear Boolean vs opinion distinction</td><td><span class="marks-pill">2</span></td><td>Analogy is apt (1), clearly distinguishes objective fact from subjective view (1)</td></tr>
+        <tr><td>2</td><td>Complete, functional Python if/else program</td><td><span class="marks-pill">4</span></td><td>Variables declared correctly (1), AND condition used (1), both branches coded (1), explanation (1)</td></tr>
+        <tr><td>3</td><td>Extended 3-condition program + analysis</td><td><span class="marks-pill">4</span></td><td>Third variable (1), 3-way AND condition (1), both branches (1), impact analysis (1)</td></tr>
+        <tr><td>4</td><td>Debug analysis + corrected code</td><td><span class="marks-pill">6</span></td><td>Identifies "Sometimes" not Boolean (1), "feels cold" subjective (1), variables need T/F values (1), corrected variables (1), corrected if condition (1), both print branches (1)</td></tr>
+        <tr><td>5</td><td>2 real-world systems with Boolean logic explained</td><td><span class="marks-pill">4</span></td><td>System 1 with conditions + outcomes (2), System 2 with conditions + outcomes (2)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <hr class="section-divider"/>
+  <div class="rubric-section">
+    <h3>📊 Grade Boundaries (All Tiers / 20 marks)</h3>
+    <table class="rubric-table">
+      <thead><tr><th>Grade</th><th>Mark Range</th><th>Descriptor</th></tr></thead>
+      <tbody>
+        <tr><td><span class="level-e">Outstanding / E</span></td><td>18 – 20</td><td>All Boolean concepts correctly applied; code syntactically and logically correct; thorough explanations showing deep understanding.</td></tr>
+        <tr><td><span class="level-m">Exceeds / M+</span></td><td>15 – 17</td><td>Most concepts correctly applied; minor errors in code or explanation; clear understanding of Boolean vs opinion.</td></tr>
+        <tr><td><span class="level-b">Meets / M</span></td><td>11 – 14</td><td>Core concepts understood; some errors in code or reasoning; generally distinguishes Boolean from opinion with some support.</td></tr>
+        <tr><td><span class="level-n">Below / B</span></td><td>0 – 10</td><td>Partial understanding; significant errors in code or categorisation; needs further support with Boolean fundamentals.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sheet-footer">
+    <div>Lesson 6 · Boolean Expressions &nbsp;·&nbsp; <strong>Teacher Marking Guide</strong></div>
+    <div>Grade 9 · Computer Science · 🔒 Teacher Copy</div>
+  </div>
+</div><!-- /rubric sheet -->
+
+</div><!-- /sheet-wrapper -->
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- JAVASCRIPT                                      -->
+<!-- ══════════════════════════════════════════════ -->
+<script>
+/* ── Tab switching ── */
+function showSheet(id, tabEl) {
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tier-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  tabEl.classList.add('active');
+  updateProgress();
+}
+
+/* ── Boolean toggle ── */
+const boolState = {};
+function setBool(key, val, btn) {
+  boolState[key] = val;
+  // Clear siblings
+  const wrap = btn.closest('.bool-toggle');
+  wrap.querySelectorAll('.bool-btn').forEach(b => {
+    b.classList.remove('selected-yes','selected-no');
+  });
+  btn.classList.add(val === 'yes' ? 'selected-yes' : 'selected-no');
+  autosave(); updateProgress();
+}
+
+/* ── Word bank chip copy ── */
+function copyChip(word) {
+  const decoded = word.replace(/&quot;/g, '"');
+  // Try to paste into last focused input
+  if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+    const el = document.activeElement;
+    const start = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.substring(0, start) + decoded + el.value.substring(end);
+    el.selectionStart = el.selectionEnd = start + decoded.length;
+    el.dispatchEvent(new Event('input'));
+  } else {
+    navigator.clipboard.writeText(decoded).then(() => {
+      showToast('📋 "' + decoded + '" copied to clipboard!');
+    });
+  }
+}
+
+/* ── Score bar ── */
+function updateScoreBar(tier) {
+  const input = document.getElementById(tier + '-score');
+  const fill  = document.getElementById(tier + '-score-fill');
+  if (!input || !fill) return;
+  const val = Math.min(20, Math.max(0, parseInt(input.value) || 0));
+  fill.style.width = (val / 20 * 100) + '%';
+  fill.style.background = val >= 18 ? '#2E7D32' : val >= 15 ? '#0097A7' : val >= 11 ? '#E65100' : '#C62828';
+}
+
+/* ── Progress tracker ── */
+function getAllInputs() {
+  return document.querySelectorAll(
+    'textarea.answer-area, textarea.code-editor, input.reason-input[type="text"], input.blank-input, input[type="date"]'
+  );
+}
+function updateProgress() {
+  const inputs = getAllInputs();
+  let filled = 0;
+  inputs.forEach(el => { if (el.value && el.value.trim()) filled++; });
+  // Also count bool toggles
+  const boolKeys = Object.keys(boolState).length;
+  const boolTotal = document.querySelectorAll('.bool-toggle').length;
+  const total = inputs.length + boolTotal;
+  const done  = filled + boolKeys;
+  const pct   = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+/* ── Save / Load ── */
+function collectData() {
+  const data = { boolState, inputs: {}, timestamp: Date.now() };
+  document.querySelectorAll('[id]').forEach(el => {
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      data.inputs[el.id] = el.value;
+    }
+  });
+  return data;
+}
+
+function saveAll() {
+  const data = collectData();
+  try {
+    localStorage.setItem('boolean_worksheet_v2', JSON.stringify(data));
+    showToast('✅ All answers saved!');
+  } catch(e) {
+    // Fallback: download as JSON
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'boolean_worksheet_answers.json'; a.click();
+    showToast('📥 Answers downloaded!');
+  }
+}
+
+let autosaveTimer;
+function autosave() {
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    try {
+      const data = collectData();
+      localStorage.setItem('boolean_worksheet_v2', JSON.stringify(data));
+    } catch(e) {}
+    updateProgress();
+  }, 800);
+}
+
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem('boolean_worksheet_v2');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    // Restore inputs
+    if (data.inputs) {
+      Object.entries(data.inputs).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      });
+    }
+    // Restore bool toggles
+    if (data.boolState) {
+      Object.entries(data.boolState).forEach(([key, val]) => {
+        boolState[key] = val;
+        const suffix = val === 'yes' ? '-y' : '-n';
+        const btn = document.getElementById(key + suffix);
+        if (btn) btn.classList.add(val === 'yes' ? 'selected-yes' : 'selected-no');
+      });
+    }
+    // Restore score bars
+    ['t1','t2','t3'].forEach(updateScoreBar);
+    updateProgress();
+  } catch(e) {}
+}
+
+function clearSheet() {
+  if (!confirm('Clear all answers on this tier? This cannot be undone.')) return;
+  const active = document.querySelector('.sheet.active');
+  if (!active) return;
+  active.querySelectorAll('textarea, input[type="text"], input[type="date"], input[type="number"]').forEach(el => el.value = '');
+  active.querySelectorAll('.bool-btn').forEach(b => b.classList.remove('selected-yes','selected-no'));
+  // Clear boolState keys for this sheet
+  const sheetId = active.id;
+  Object.keys(boolState).forEach(k => {
+    if (k.startsWith(sheetId.replace('tier','t'))) delete boolState[k];
+  });
+  const scoreId = sheetId.replace('tier','t') + '-score';
+  const fill = document.getElementById(scoreId + '-fill');
+  if (fill) fill.style.width = '0%';
+  autosave();
+  updateProgress();
+  showToast('🗑 Sheet cleared');
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ── Tab key support in code editors ── */
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Tab' && e.target.classList.contains('code-editor')) {
+    e.preventDefault();
+    const el = e.target, s = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.substring(0, s) + '    ' + el.value.substring(end);
+    el.selectionStart = el.selectionEnd = s + 4;
+  }
+});
+
+/* ── Init ── */
+window.addEventListener('load', () => {
+  // Set today's date on all date fields
+  const today = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('input[type="date"]').forEach(d => { if (!d.value) d.value = today; });
+  loadSaved();
+  updateProgress();
+});
+</script>
+</body>
+</html>
